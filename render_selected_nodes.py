@@ -2,13 +2,13 @@
 Script Name: Render Selected Nodes
 Written by: Kieran Hanrahan
 
-Script Version: 1.0.1
+Script Version: 1.0.2
 Flame Version: 2025
 
 URL: http://github.com/khanrahan/render-selected-nodes
 
 Creation Date: 04.06.25
-Update Date: 04.06.25
+Update Date: 12.20.26
 
 Description:
 
@@ -36,7 +36,7 @@ from typing import Any
 import flame
 
 TITLE = 'Render Selected Nodes'
-VERSION_INFO = (1, 0, 1)
+VERSION_INFO = (1, 0, 2)
 VERSION = '.'.join(str(num) for num in VERSION_INFO)
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
