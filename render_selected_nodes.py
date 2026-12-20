@@ -16,7 +16,8 @@ Description:
 
 Menus:
 
-    Right-click selected nodes in the Batch schematic --> Render... -> Selected Nodes
+    Right-click selected nodes in the Batch schematic > Render... >
+        Selected Nodes
 
 To Install:
 
@@ -64,7 +65,7 @@ def get_nodes_bypass_status(
         node_types: A tuple of Flame node classes to filter for.
 
     Returns:
-        A list contains tuples of the node object and its bypass status as a bool.
+        A list of tuples of the node object and its bypass status as a bool.
     """
     nodes_bypass_status = []
 
@@ -102,8 +103,8 @@ def set_nodes_bypass_status(
     """Loop through the provided nodes and set their bypass status.
 
     Args:
-        nodes_bypass_status: A list of tuples containing node objects and their bypass
-           status stored as a bool.
+        nodes_bypass_status: A list of tuples of node objects and their
+            bypass status stored as a bool.
     """
     for node, bypass_state in nodes_bypass_status:
         node.bypass.set_value(bypass_state)
