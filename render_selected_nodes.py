@@ -30,26 +30,34 @@ To Install:
     /Users/<user_name>/Library/Preferences/Autodesk/flame/python/
 """  # noqa: D205, D212, D415
 
+from typing import Any
+
 import flame
 
 TITLE = 'Render Selected Nodes'
 VERSION_INFO = (1, 0, 1)
-VERSION = '.'.join([str(num) for num in VERSION_INFO])
+VERSION = '.'.join(str(num) for num in VERSION_INFO)
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
 
 OUTPUT_NODES = (
-        flame.PyRenderNode,
-        flame.PyWriteFileNode,
+    flame.PyRenderNode,
+    flame.PyWriteFileNode,
 )
 
 
-def message(string):
-    """Print message to shell window and append global MESSAGE_PREFIX."""
-    print(' '.join([MESSAGE_PREFIX, string]))
+def message(string: str) -> None:
+    """Print message to shell window, prefixed with MESSAGE_PREFIX.
+
+    Args:
+        string: Message string to print.
+    """
+    print(MESSAGE_PREFIX, string)
 
 
-def get_nodes_bypass_status(node_types):
+def get_nodes_bypass_status(
+    node_types: tuple[type, ...],
+) -> list[tuple[object, bool]]:
     """Store node object and bypass statuses.
 
     Args:
@@ -68,8 +76,16 @@ def get_nodes_bypass_status(node_types):
     return nodes_bypass_status
 
 
-def render_selected_nodes(selection, node_types):
-    """Set only selected nodes of a certain type to be active, then Render."""
+def render_selected_nodes(
+    selection: tuple[object, ...],
+    node_types: tuple[type, ...],
+) -> None:
+    """Set only selected nodes of a certain type to be active, then Render.
+
+    Args:
+        selection: Tuple of the selected Flame nodes.
+        node_types: A tuple of Flame node classes to filter for.
+    """
     for node in flame.batch.nodes:
         if isinstance(node, node_types):
             if node in selection:
@@ -80,7 +96,9 @@ def render_selected_nodes(selection, node_types):
     flame.execute_shortcut('Render (Current Mode)')
 
 
-def set_nodes_bypass_status(nodes_bypass_status):
+def set_nodes_bypass_status(
+    nodes_bypass_status: list[tuple[object, bool]],
+) -> None:
     """Loop through the provided nodes and set their bypass status.
 
     Args:
@@ -91,8 +109,12 @@ def set_nodes_bypass_status(nodes_bypass_status):
         node.bypass.set_value(bypass_state)
 
 
-def process_selection(selection):
-    """The main function of this script."""
+def process_selection(selection: tuple[object, ...]) -> None:
+    """Render the selected nodes, then restore every node's bypass status.
+
+    Args:
+        selection: Tuple of the selected Flame nodes.
+    """
     message(TITLE_VERSION)
     message(f'Script called from {__file__}')
 
@@ -103,21 +125,26 @@ def process_selection(selection):
     message('Done!')
 
 
-def scope_selection(selection, objects):
-    """Test if the selection only contains the specified objects."""
-    return all(isinstance(item, objects) for item in selection)
+def scope_selection_batch(selection: tuple[object, ...]) -> bool:
+    """Determine if selection is only Render or Write File nodes.
+
+    Args:
+        selection: Tuple of selected Flame objects to validate.
+
+    Returns:
+        True if all items are Render or Write File nodes.
+    """
+    return all(isinstance(item, OUTPUT_NODES) for item in selection)
 
 
-def scope_output_nodes(selection):
-    """Filter for only Render or Write File nodes."""
-    return scope_selection(selection, OUTPUT_NODES)
-
-
-def get_batch_custom_ui_actions():
-    """Python hook to add custom right click menu item."""
-    return [{'name': 'Render...',
-             'actions': [{'name': 'Selected Nodes',
-                          'isVisible': scope_output_nodes,
-                          'execute': process_selection,
-                          'minimumVersion': '2025.0.0.0'}]
-            }]
+def get_batch_custom_ui_actions() -> list[dict[str, Any]]:
+    """Add menu item to the Batch schematic right click menu."""
+    menu_name = 'Render...'
+    action = {
+        'name': 'Selected Nodes',
+        'isVisible': scope_selection_batch,
+        'execute': process_selection,
+        'minimumVersion': '2025.0.0.0'
+    }
+    menu = {'name': menu_name, 'actions': [action]}
+    return [menu]
